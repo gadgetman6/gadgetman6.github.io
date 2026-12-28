@@ -55,11 +55,12 @@ if (code) {
   $("title").textContent = "Your friend is waiting in the lobby";
   $("code").innerHTML = [...code].map(c => `<i>${c}</i>`).join(""); $("code").setAttribute("role", "img"); $("code").setAttribute("aria-label", `Code ${code}`); $("code").hidden = false;
   $("open").href = `powski://join/${code}`; $("open").hidden = !iphone;
-  if (iphone) $("how").textContent = "Install it, open it, and tap Allow Paste. You land right in the lobby.";
+  if (iphone) $("how").textContent = "New here? Install it, open it and tap Allow Paste: you land right in the lobby. Or in the game: Friends, Join lobby, type the code.";
   $("get").addEventListener("click", () => {
-    const link = `https://gadgetman6.github.io/pow/?${code}`, t = document.createElement("textarea");
-    t.value = link; t.readOnly = true; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); t.setSelectionRange(0, 99); try { document.execCommand("copy"); } catch {} t.remove();
-    navigator.clipboard?.writeText(link).catch(() => {});
+    // (beside the link something of our own: by that the game knows, without reading it, that it is an invitation, and iOS asks nobody else about the clipboard. Shell/Invite.swift)
+    const link = `https://gadgetman6.github.io/pow/?${code}`, t = document.createElement("textarea"), ours = e => { e.clipboardData.setData("text/plain", link); e.clipboardData.setData("application/x-pow-invite", code); e.preventDefault(); };
+    t.value = link; t.readOnly = true; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); t.setSelectionRange(0, 99);
+    document.addEventListener("copy", ours, { once: true }); try { document.execCommand("copy"); } catch {} document.removeEventListener("copy", ours); t.remove();
   });
 }
 if (!iphone) $("how").textContent = code ? "POW! is a game for iPhone. Open this link there." : "POW! is a game for iPhone.";
