@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Race me in POW!</title>
+<meta name="description" content="Ski and snowboard racing on iPhone. Tap to join the lobby.">
+<meta property="og:title" content="Race me in POW!">
+<meta property="og:description" content="Ski and snowboard racing on iPhone. Tap to join the lobby.">
+<meta property="og:image" content="https://gadgetman6.github.io/pow/card.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#E9DAC6">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Menu; src: url(Archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap }
+:root { --snow: #E9DAC6; --ink: #16233F; --soft: #46557B; --board: #FBF8F2; --lift: inset 0 -1px 0 rgb(22 35 63 / .10), -5px 9px 16px -4px rgb(24 36 84 / .34), -1px 2px 3px rgb(24 36 84 / .20) }
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100dvh; background: var(--snow); color: var(--ink); font: 600 16px/1.4 Menu, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; -webkit-text-size-adjust: 100% }
+.scene { position: relative; width: 100%; height: min(46dvh, 460px); flex: none; overflow: hidden }
+.scene img.race { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; -webkit-mask-image: linear-gradient(#000 82%, transparent 97%); mask-image: linear-gradient(#000 82%, transparent 97%) }
+.scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(14 24 58 / .38), transparent 34%) }
+.logo { position: absolute; z-index: 1; left: max(24px, env(safe-area-inset-left)); top: max(20px, env(safe-area-inset-top)); width: 132px }
+main { width: 100%; max-width: 430px; padding: 4px 24px max(24px, env(safe-area-inset-bottom)); flex: 1; display: flex; flex-direction: column }
+h1 { margin: 0; font-size: 30px; line-height: 1.08; font-weight: 800; font-stretch: 118%; letter-spacing: -.015em; text-wrap: balance }
+.code { display: flex; gap: 10px; margin: 18px 0 0 }
+.code i { flex: 1; height: 66px; border-radius: 14px; background: var(--board); box-shadow: var(--lift); display: grid; place-items: center; font: 800 34px/1 Menu, system-ui, sans-serif; font-stretch: 118%; font-variant-numeric: tabular-nums }
+.does { margin-top: 24px; display: grid; gap: 12px }
+.b { display: grid; place-items: center; min-height: 58px; border-radius: 14px; text-decoration: none; color: var(--ink); background: var(--board); box-shadow: var(--lift); font-size: 18px; transition: transform .32s cubic-bezier(.2, .8, .3, 1); -webkit-tap-highlight-color: transparent }
+.b:active { transform: translateY(2px); transition-duration: 50ms }
+.b:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+.b.go { min-height: 66px; color: #fff; background: linear-gradient(#F85B27, #E8470F 40%, #D83D0C); font-size: 25px; font-weight: 800; font-stretch: 118%; letter-spacing: -.012em }
+p { margin: 18px 0 0; color: var(--soft); text-wrap: pretty }
+[hidden] { display: none !important }
+@media (orientation: landscape) and (max-height: 560px) { body { flex-direction: row; align-items: stretch } .scene { width: 46%; height: 100dvh } .scene img.race { -webkit-mask-image: linear-gradient(90deg, #000 76%, transparent 97%); mask-image: linear-gradient(90deg, #000 76%, transparent 97%) } .scene::after { background: linear-gradient(120deg, rgb(14 24 58 / .38), transparent 40%) } main { justify-content: center; padding-top: 20px } }
+</style>
+</head>
+<body>
+<div class="scene"><img class="race" src="race.jpg" alt="Three riders race down the snow"><img class="logo" src="pow.png" alt="POW!"></div>
+<main>
+  <h1 id="title">Race your friends down the mountain</h1>
+  <div class="code" id="code" hidden></div>
+  <div class="does">
+    <a class="b go" id="get" href="https://apps.apple.com/app/id6852627517">Get POW!</a>
+    <a class="b" id="open" href="powski://join" hidden>I have it, open the lobby</a>
+  </div>
+  <p id="how"></p>
+</main>
+<script>
+// The invitation of POW! Ski Racing: /pow/?4821. With the game on the iPhone nobody sees this page: iOS opens the game right away (/.well-known/apple-app-site-association).
+// Without it: the App Store, and the link is on the clipboard; the first start of the game asks for it and goes into the lobby.
+const code = (location.search.match(/(?:^|\D)(\d{4})(?:\D|$)/) || [])[1], $ = id => document.getElementById(id), iphone = /iPhone|iPod/.test(navigator.userAgent);
+if (code) {
+  $("title").textContent = "Your friend is waiting in the lobby";
+  $("code").innerHTML = [...code].map(c => `<i>${c}</i>`).join(""); $("code").setAttribute("role", "img"); $("code").setAttribute("aria-label", `Code ${code}`); $("code").hidden = false;
+  $("open").href = `powski://join/${code}`; $("open").hidden = !iphone;
+  if (iphone) $("how").textContent = "Install it, open it, and tap Allow Paste. You land right in the lobby.";
+  $("get").addEventListener("click", () => {
+    const link = `https://gadgetman6.github.io/pow/?${code}`, t = document.createElement("textarea");
+    t.value = link; t.readOnly = true; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); t.setSelectionRange(0, 99); try { document.execCommand("copy"); } catch {} t.remove();
+    navigator.clipboard?.writeText(link).catch(() => {});
+  });
+}
+if (!iphone) $("how").textContent = code ? "POW! is a game for iPhone. Open this link there." : "POW! is a game for iPhone.";
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{"applinks": {"details": [{"appIDs": ["VM8HW9Q5R8.com.sohansarabu.pow"], "components": [
+  {"/": "/pow/*", "?": {"stay": "?*"}, "exclude": true, "comment": "?stay=1: look at the page itself"},
+  {"/": "/pow/*.*", "exclude": true, "comment": "files of the page"},
+  {"/": "/pow/*", "comment": "an invitation: /pow/?4821"}
+]}]}}
